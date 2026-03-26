@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surplus Food Redistribution System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --accent: #c45c26;
+      --accent-hover: #a34a1e;
+      --success: #2d6a4f;
+      --success-hover: #1b4332;
+      --danger: #b91c1c;
+      --danger-hover: #991b1b;
+      --muted: #6b7280;
+      --border: #e7e5e1;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 40px -15px rgba(0,0,0,0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: #1c1917;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .header {
+      background: linear-gradient(135deg, #c45c26 0%, #d97706 100%);
+      color: #fff;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+    .header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+    .header .subtitle {
+      opacity: 0.95;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    .header-links { margin-top: 0.75rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .header-link { color: #fff; text-decoration: none; font-size: 0.9rem; opacity: 0.95; }
+    .header-link:hover { text-decoration: underline; }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 700px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #292524;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card h2::before {
+      content: '';
+      width: 4px;
+      height: 1.1em;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+    form {
+      display: grid;
+      gap: 0.75rem;
+    }
+    label {
+      font-weight: 500;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    input, select {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(196, 92, 38, 0.15);
+    }
+    button {
+      padding: 0.65rem 1.25rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 12px rgba(196, 92, 38, 0.35);
+    }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover {
+      background: var(--success-hover);
+      box-shadow: 0 4px 12px rgba(45, 106, 79, 0.35);
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover {
+      background: var(--danger-hover);
+      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.3);
+    }
+    .btn-ghost {
+      background: #f5f5f4;
+      color: #57534e;
+    }
+    .btn-ghost:hover { background: #e7e5e4; }
+    .btn-sm {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      margin-right: 0.35rem;
+      margin-bottom: 0.25rem;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .refresh {
+      font-size: 0.85rem;
+    }
+    .donors-table, .donations-list {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafaf9; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .badge-available { background: #dcfce7; color: #166534; }
+    .badge-reserved { background: #fef3c7; color: #b45309; }
+    .badge-picked_up { background: #dbeafe; color: #1d4ed8; }
+    .badge-cancelled { background: #fee2e2; color: #b91c1c; }
+    .badge-condition { background: #e0e7ff; color: #4338ca; }
+    .stat-box { background: #f5f5f4; padding: 0.75rem; border-radius: 8px; text-align: center; }
+    .stat-box strong { display: block; font-size: 1.5rem; color: #1c1917; }
+    .stat-box span { font-size: 0.8rem; color: var(--muted); }
+    .error { color: var(--danger); font-size: 0.875rem; margin-top: 0.5rem; }
+    .success { color: var(--success); font-size: 0.875rem; margin-top: 0.5rem; }
+    .actions { white-space: nowrap; }
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      background: #fafaf9;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border);
+    }
+    .empty-state p { margin-bottom: 0.5rem; }
+    #reserveModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.5);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 1rem;
+    }
+    #reserveModal.show { display: flex; }
+    .image-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 30; padding: 1rem; cursor: pointer; align-items: center; justify-content: center; }
+    .image-modal.show { display: flex !important; }
+    .modal-box {
+      background: var(--surface);
+      padding: 1.75rem;
+      border-radius: var(--radius);
+      min-width: 320px;
+      max-width: 100%;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+    .modal-box h3 {
+      margin-top: 0;
+      margin-bottom: 1.25rem;
+      font-size: 1.15rem;
+      color: #292524;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .donation-cards {
+      display: grid;
+      gap: 1rem;
+    }
+    .donation-card {
+      background: #fafaf9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 600px) {
+      .donation-card { grid-template-columns: 1fr; }
+      .donation-card .meta { order: 2; }
+      .donation-card .actions { order: 3; justify-self: start; }
+    }
+    .donation-card .title {
+      font-weight: 600;
+      color: #292524;
+      font-size: 1rem;
+    }
+    .donation-card .meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .donation-card .meta span { margin-right: 0.75rem; }
+    .donation-card .food-image-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .donation-card .food-image-preview {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .donation-card .food-image-preview:hover { opacity: 0.9; }
+    .donation-card .img-actions {
+      display: flex;
+      gap: 0.35rem;
+    }
+    .donation-card .btn-img {
+      padding: 0.4rem 0.6rem;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .donation-card .btn-img.camera { background: #dbeafe; color: #1d4ed8; }
+    .donation-card .btn-img.gallery { background: #e0e7ff; color: #4338ca; }
+    .donation-card .btn-img:hover { filter: brightness(0.95); }
+    .donation-card input[type="file"] { display: none; }
+    .footer {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem 1.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>Surplus Food Redistribution System</h1>
+    <p class="subtitle">Share food, reduce waste, connect your community</p>
+    <div class="header-links">
+      <a href="/login.html" class="header-link">Login</a>
+      <a href="#register" class="header-link">Register</a>
+      <a href="#dashboard" class="header-link">Dashboard</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid-2">
+      <section class="card">
+        <h2>Add donor</h2>
+        <form id="formDonor">
+          <label>Name *</label>
+          <input type="text" name="name" required placeholder="e.g. Acme Cafe">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="acme@example.com">
+          <label>Phone</label>
+          <input type="text" name="phone" placeholder="+1 234 567 8900">
+          <label>Address</label>
+          <input type="text" name="address" placeholder="123 Main St">
+          <label>Location (for "Near me" search)</label>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+            <input type="number" name="latitude" id="donorLat" placeholder="Lat" step="any" style="width:110px">
+            <input type="number" name="longitude" id="donorLng" placeholder="Lng" step="any" style="width:110px">
+            <button type="button" class="btn-ghost btn-sm" onclick="useMyLocation('donor')">📍 Use my location</button>
+          </div>
+          <button type="submit" class="btn-primary">Create donor</button>
+        </form>
+        <p id="donorMsg" class="error"></p>
+        <p id="donorSuccess" class="success"></p>
+      </section>
+
+      <section class="card">
+        <h2>Add donation</h2>
+        <form id="formDonation">
+          <label>Donor *</label>
+          <select name="donorId" required id="donorSelect">
+            <option value="">Select a donor</option>
+          </select>
+          <label>Title *</label>
+          <input type="text" name="title" required placeholder="e.g. Sandwiches">
+          <label>Description</label>
+          <input type="text" name="description" placeholder="Brief description">
+          <label>Quantity</label>
+          <input type="text" name="quantity" placeholder="e.g. 10 packs">
+          <label>Food condition</label>
+          <select name="foodCondition" id="donationCondition">
+            <option value="">— Select —</option>
+            <option value="FRESH">Fresh</option>
+            <option value="GOOD">Good</option>
+            <option value="CONSUME_SOON">Consume Soon</option>
+            <option value="EXPIRING_TODAY">Expiring Today</option>
+          </select>
+          <label>Expiry / Best before date</label>
+          <input type="date" name="expiryDate" id="donationExpiry">
+          <label>Allergens (comma-separated)</label>
+          <input type="text" name="allergens" placeholder="e.g. nuts, gluten, dairy">
+          <label>Food condition (photo)</label>
+          <div class="food-image-wrap">
+            <input type="file" id="donationImageInput" accept="image/*" style="display:none">
+            <button type="button" class="btn-img camera" onclick="pickDonationImage(true)" title="Take photo">📷 Camera</button>
+            <button type="button" class="btn-img gallery" onclick="pickDonationImage(false)" title="Choose from gallery">🖼️ Gallery</button>
+            <span id="donationImageName" class="meta" style="font-size:0.8rem"></span>
+          </div>
+          <button type="submit" class="btn-primary">Create donation</button>
+        </form>
+        <p id="donationMsg" class="error"></p>
+        <p id="donationSuccess" class="success"></p>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Donors</h2>
+        <button type="button" class="btn-ghost refresh" onclick="loadDonors()">↻ Refresh</button>
+      </div>
+      <div id="donorsTable" class="donors-table"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Donations</h2>
+        <button type="button" class="btn-ghost refresh" onclick="loadDonations()">↻ Refresh</button>
+      </div>
+      <div class="search-bar" style="margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:0.5rem;align-items:flex-end">
+        <div>
+          <label style="font-size:0.75rem;display:block;margin-bottom:0.2rem">Search</label>
+          <input type="text" id="searchQuery" placeholder="Title, description, donor..." style="width:180px">
+        </div>
+        <div>
+          <label style="font-size:0.75rem;display:block;margin-bottom:0.2rem">Status</label>
+          <select id="filterStatus" style="width:130px">
+            <option value="">All</option>
+            <option value="AVAILABLE">Available</option>
+            <option value="RESERVED">Reserved</option>
+            <option value="PICKED_UP">Picked up</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.75rem;display:block;margin-bottom:0.2rem">Donor</label>
+          <select id="filterDonor" style="width:150px">
+            <option value="">All donors</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.75rem;display:block;margin-bottom:0.2rem">From date</label>
+          <input type="date" id="filterFrom" style="width:140px">
+        </div>
+        <div>
+          <label style="font-size:0.75rem;display:block;margin-bottom:0.2rem">To date</label>
+          <input type="date" id="filterTo" style="width:140px">
+        </div>
+        <button type="button" class="btn-primary btn-sm" onclick="applyFilters()">Apply</button>
+        <button type="button" class="btn-ghost btn-sm" onclick="nearMe()">📍 Near me</button>
+      </div>
+      <div id="donationsTable" class="donations-list"></div>
+    </section>
+
+    <section class="card" id="dashboard">
+      <h2>Admin Dashboard</h2>
+      <div id="dashboardStats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:1rem;margin-bottom:1.5rem"></div>
+      <div style="max-width:400px;margin-bottom:1.5rem">
+        <canvas id="statusChart"></canvas>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <a href="/api/admin/export/csv" class="btn-ghost btn-sm" download>Export CSV</a>
+        <a href="/api/admin/export/pdf" class="btn-ghost btn-sm" download>Export PDF</a>
+      </div>
+    </section>
+
+    <section class="card" id="register">
+      <h2>Register</h2>
+      <form id="formRegister">
+        <label>Name *</label>
+        <input type="text" name="name" required placeholder="Your name">
+        <label>Email *</label>
+        <input type="email" name="email" required placeholder="you@example.com">
+        <label>Password *</label>
+        <input type="password" name="password" required minlength="6" placeholder="Min 6 characters">
+        <label>Role</label>
+        <select name="role">
+          <option value="DONOR">Donor</option>
+          <option value="RECEIVER">Receiver</option>
+        </select>
+        <button type="submit" class="btn-primary">Register</button>
+      </form>
+      <p id="registerMsg" class="error"></p>
+      <p id="registerSuccess" class="success"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="/h2-console" target="_blank" rel="noopener noreferrer">Database (H2)</a>
+  </footer>
+
+  <div id="imageModal" class="image-modal" onclick="closeImageModal()">
+    <img src="" alt="Food condition" style="max-width:95%;max-height:90vh;border-radius:8px;object-fit:contain" onclick="event.stopPropagation()">
+  </div>
+
+  <div id="reserveModal">
+    <div class="modal-box">
+      <h3>Reserve this donation</h3>
+      <form id="formReserve">
+        <input type="hidden" name="donationId" id="reserveDonationId">
+        <label>Receiver name *</label>
+        <input type="text" name="receiverName" required id="reserveReceiverName" placeholder="NGO or person name">
+        <label>Receiver contact</label>
+        <input type="text" name="receiverContact" id="reserveReceiverContact" placeholder="Email or phone">
+        <div class="modal-actions">
+          <button type="submit" class="btn-success">Reserve</button>
+          <button type="button" class="btn-ghost" onclick="closeReserveModal()">Cancel</button>
+        </div>
+      </form>
+      <p id="reserveMsg" class="error"></p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const API = '';
+
+    function clearMsg(id) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '';
+    }
+
+    function showMsg(id, text, isError = true) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = text; el.style.color = isError ? 'var(--danger)' : 'var(--success)'; }
+    }
+
+    async function loadDonors() {
+      try {
+        const r = await fetch(API + '/api/donors?size=100');
+        const data = await r.json();
+        const content = data.content || data;
+        const donors = Array.isArray(content) ? content : [];
+        const select = document.getElementById('donorSelect');
+        select.innerHTML = '<option value="">Select a donor</option>' +
+          donors.map(d => '<option value="' + d.id + '">' + (d.name || '') + (d.email ? ' (' + d.email + ')' : '') + '</option>').join('');
+        const filterDonor = document.getElementById('filterDonor');
+        if (filterDonor) {
+          filterDonor.innerHTML = '<option value="">All donors</option>' +
+            donors.map(d => '<option value="' + d.id + '">' + (d.name || '') + '</option>').join('');
+        }
+        const table = document.getElementById('donorsTable');
+        if (donors.length === 0) {
+          table.innerHTML = '<div class="empty-state"><p>No donors yet.</p><p>Add one using the form above.</p></div>';
+          return;
+        }
+        table.innerHTML = '<table><thead><tr><th>Id</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Location</th></tr></thead><tbody>' +
+          donors.map(d => '<tr><td>' + d.id + '</td><td>' + escapeHtml(d.name || '') + '</td><td>' + escapeHtml(d.email || '') + '</td><td>' + escapeHtml(d.phone || '') + '</td><td>' + escapeHtml(d.address || '') + '</td><td>' + (d.latitude && d.longitude ? d.latitude.toFixed(2) + ',' + d.longitude.toFixed(2) : '—') + '</td></tr>').join('') +
+          '</tbody></table>';
+      } catch (e) {
+        document.getElementById('donorsTable').innerHTML = '<p class="error">Failed to load donors: ' + e.message + '</p>';
+      }
+    }
+
+    function escapeHtml(text) {
+      const d = document.createElement('div');
+      d.textContent = text;
+      return d.innerHTML;
+    }
+
+    function isExpired(dateStr) {
+      if (!dateStr) return false;
+      return new Date(dateStr) < new Date();
+    }
+
+    function statusBadge(s) {
+      const c = { AVAILABLE: 'badge-available', RESERVED: 'badge-reserved', PICKED_UP: 'badge-picked_up', CANCELLED: 'badge-cancelled' }[s] || '';
+      return '<span class="badge ' + c + '">' + (s || '') + '</span>';
+    }
+
+    function foodImageSection(d) {
+      const img = d.imageUrl ? '<img class="food-image-preview" src="' + (API || '') + escapeHtml(d.imageUrl) + '" alt="Food condition" onclick="showImageModal(\'' + escapeHtml(d.imageUrl) + '\')" title="View larger">' : '';
+      const uploadBtns = '<div class="img-actions">' +
+        '<input type="file" id="cam' + d.id + '" accept="image/*" capture="environment" onchange="uploadDonationImage(' + d.id + ', this)">' +
+        '<input type="file" id="gal' + d.id + '" accept="image/*" onchange="uploadDonationImage(' + d.id + ', this)">' +
+        '<button type="button" class="btn-img camera" onclick="document.getElementById(\'cam' + d.id + '\').click()" title="Take photo">📷 Camera</button>' +
+        '<button type="button" class="btn-img gallery" onclick="document.getElementById(\'gal' + d.id + '\').click()" title="Choose from gallery">🖼️ Gallery</button>' +
+        '</div>';
+      const wrap = (img || uploadBtns) ? '<div class="food-image-wrap">' + img + uploadBtns + '</div>' : '';
+      return wrap;
+    }
+
+    function showImageModal(url) {
+      const m = document.getElementById('imageModal');
+      if (!m) return;
+      const img = m.querySelector('img');
+      if (img) img.src = (API ? API : '') + url;
+      m.classList.add('show');
+    }
+    function closeImageModal() {
+      document.getElementById('imageModal').classList.remove('show');
+    }
+
+    async function uploadDonationImage(donationId, input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const r = await fetch(API + '/api/donations/' + donationId + '/image', { method: 'PATCH', body: fd });
+        if (!r.ok) { const t = await r.text(); alert(t || 'Upload failed'); return; }
+        loadDonations();
+      } catch (err) { alert(err.message); }
+      input.value = '';
+    }
+
+    function buildDonationsUrl() {
+      const params = new URLSearchParams();
+      params.set('size', '100');
+      const q = document.getElementById('searchQuery')?.value?.trim();
+      const status = document.getElementById('filterStatus')?.value;
+      const donorId = document.getElementById('filterDonor')?.value;
+      const from = document.getElementById('filterFrom')?.value;
+      const to = document.getElementById('filterTo')?.value;
+      if (q) params.set('q', q);
+      if (status) params.set('status', status);
+      if (donorId) params.set('donorId', donorId);
+      if (from) params.set('fromDate', from);
+      if (to) params.set('toDate', to);
+      return '/api/donations?' + params.toString();
+    }
+
+    function applyFilters() { loadDonations(); }
+    function nearMe() {
+      if (!navigator.geolocation) { alert('Geolocation not supported'); return; }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const params = new URLSearchParams();
+          params.set('size', '100');
+          params.set('nearLat', pos.coords.latitude);
+          params.set('nearLng', pos.coords.longitude);
+          loadDonationsWithUrl('/api/donations?' + params.toString());
+        },
+        err => alert('Could not get location: ' + err.message)
+      );
+    }
+
+    async function loadDonations() {
+      loadDonationsWithUrl(API + buildDonationsUrl());
+    }
+
+    async function loadDonationsWithUrl(url) {
+      try {
+        const fullUrl = url.startsWith('http') ? url : (API || '') + url;
+        const r = await fetch(fullUrl);
+        const data = await r.json();
+        const content = data.content || data;
+        const donations = Array.isArray(content) ? content : [];
+        const table = document.getElementById('donationsTable');
+        if (donations.length === 0) {
+          table.innerHTML = '<div class="empty-state"><p>No donations yet.</p><p>Add a donor first, then create a donation.</p></div>';
+          return;
+        }
+        table.innerHTML = '<div class="donation-cards">' +
+          donations.map(d => {
+            const donorName = (d.donor && d.donor.name) ? d.donor.name : '—';
+            let actions = '';
+            if (d.status === 'AVAILABLE') {
+              actions += '<button type="button" class="btn-success btn-sm" onclick="openReserve(' + d.id + ')">Reserve</button>';
+              actions += '<button type="button" class="btn-danger btn-sm" onclick="cancelDonation(' + d.id + ')">Cancel</button>';
+            } else if (d.status === 'RESERVED') {
+              actions += '<button type="button" class="btn-success btn-sm" onclick="pickupDonation(' + d.id + ')">Mark picked up</button>';
+              actions += '<button type="button" class="btn-danger btn-sm" onclick="cancelDonation(' + d.id + ')">Cancel</button>';
+            }
+            const cond = d.foodCondition ? '<span class="badge badge-condition">' + escapeHtml(d.foodCondition.replace(/_/g,' ')) + '</span>' : '';
+            const expiry = d.expiryDate ? '<span class="meta">Exp: ' + escapeHtml(d.expiryDate) + (isExpired(d.expiryDate) ? ' ⚠️' : '') + '</span>' : '';
+            const allergens = d.allergens ? '<span class="meta">⚠️ ' + escapeHtml(d.allergens) + '</span>' : '';
+            return '<div class="donation-card">' +
+              '<div><div class="title">' + escapeHtml(d.title || '') + ' ' + cond + '</div>' +
+              '<div class="meta"><span>#' + d.id + '</span><span>' + escapeHtml(d.quantity || '—') + '</span><span>by ' + escapeHtml(donorName) + '</span> ' + expiry + allergens + '</div>' +
+              foodImageSection(d) + '</div>' +
+              '<div>' + statusBadge(d.status) + '</div>' +
+              '<div class="actions">' + actions + '</div></div>';
+          }).join('') +
+          '</div>';
+      } catch (e) {
+        document.getElementById('donationsTable').innerHTML = '<p class="error">Failed to load donations: ' + e.message + '</p>';
+      }
+    }
+
+    function useMyLocation(prefix) {
+      if (!navigator.geolocation) { alert('Geolocation not supported'); return; }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = document.getElementById(prefix + 'Lat') || document.querySelector('[name="latitude"]');
+          const lng = document.getElementById(prefix + 'Lng') || document.querySelector('[name="longitude"]');
+          if (lat) lat.value = pos.coords.latitude.toFixed(6);
+          if (lng) lng.value = pos.coords.longitude.toFixed(6);
+        },
+        err => alert('Could not get location: ' + err.message)
+      );
+    }
+
+    document.getElementById('formDonor').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      clearMsg('donorMsg'); clearMsg('donorSuccess');
+      const fd = new FormData(this);
+      const lat = parseFloat(fd.get('latitude'));
+      const lng = parseFloat(fd.get('longitude'));
+      const body = JSON.stringify({
+        name: fd.get('name'), email: fd.get('email') || null, phone: fd.get('phone') || null,
+        address: fd.get('address') || null,
+        latitude: isNaN(lat) ? null : lat, longitude: isNaN(lng) ? null : lng
+      });
+      try {
+        const r = await fetch(API + '/api/donors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+        const text = await r.text();
+        if (!r.ok) { showMsg('donorMsg', text || 'Error ' + r.status); return; }
+        showMsg('donorSuccess', 'Donor created.', false);
+        this.reset();
+        loadDonors();
+      } catch (err) { showMsg('donorMsg', err.message); }
+    });
+
+    function pickDonationImage(useCamera) {
+      const inp = document.getElementById('donationImageInput');
+      inp.value = '';
+      if (useCamera) inp.setAttribute('capture', 'environment');
+      else inp.removeAttribute('capture');
+      inp.click();
+    }
+    document.getElementById('donationImageInput').addEventListener('change', function() {
+      const name = document.getElementById('donationImageName');
+      name.textContent = this.files && this.files[0] ? 'Selected: ' + this.files[0].name : '';
+    });
+
+    document.getElementById('formDonation').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      clearMsg('donationMsg'); clearMsg('donationSuccess');
+      const fd = new FormData(this);
+      const imageFile = document.getElementById('donationImageInput').files && document.getElementById('donationImageInput').files[0];
+      const exp = fd.get('expiryDate');
+      const body = JSON.stringify({
+        donorId: parseInt(fd.get('donorId'), 10),
+        title: fd.get('title'),
+        description: fd.get('description') || null,
+        quantity: fd.get('quantity') || null,
+        foodCondition: fd.get('foodCondition') || null,
+        expiryDate: exp || null,
+        allergens: fd.get('allergens') || null
+      });
+      try {
+        const r = await fetch(API + '/api/donations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+        const text = await r.text();
+        if (!r.ok) { showMsg('donationMsg', text || 'Error ' + r.status); return; }
+        const created = JSON.parse(text);
+        if (imageFile && created.id) {
+          const imgFd = new FormData();
+          imgFd.append('file', imageFile);
+          const r2 = await fetch(API + '/api/donations/' + created.id + '/image', { method: 'PATCH', body: imgFd });
+          if (!r2.ok) showMsg('donationMsg', 'Donation created but image upload failed.');
+        }
+        showMsg('donationSuccess', 'Donation created.', false);
+        this.reset();
+        document.getElementById('donationImageName').textContent = '';
+        document.getElementById('donationImageInput').value = '';
+        loadDonations();
+      } catch (err) { showMsg('donationMsg', err.message); }
+    });
+
+    function openReserve(id) {
+      document.getElementById('reserveDonationId').value = id;
+      document.getElementById('reserveReceiverName').value = '';
+      document.getElementById('reserveReceiverContact').value = '';
+      clearMsg('reserveMsg');
+      document.getElementById('reserveModal').classList.add('show');
+    }
+    function closeReserveModal() {
+      document.getElementById('reserveModal').classList.remove('show');
+    }
+
+    document.getElementById('formReserve').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      clearMsg('reserveMsg');
+      const id = document.getElementById('reserveDonationId').value;
+      const body = JSON.stringify({
+        receiverName: document.getElementById('reserveReceiverName').value,
+        receiverContact: document.getElementById('reserveReceiverContact').value
+      });
+      try {
+        const r = await fetch(API + '/api/donations/' + id + '/reserve', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body });
+        const text = await r.text();
+        if (!r.ok) { showMsg('reserveMsg', text || 'Error ' + r.status); return; }
+        closeReserveModal();
+        loadDonations();
+      } catch (err) { showMsg('reserveMsg', err.message); }
+    });
+
+    async function pickupDonation(id) {
+      try {
+        const r = await fetch(API + '/api/donations/' + id + '/pickup', { method: 'PATCH' });
+        if (!r.ok) { const t = await r.text(); alert(t || 'Error ' + r.status); return; }
+        loadDonations();
+      } catch (err) { alert(err.message); }
+    }
+
+    async function cancelDonation(id) {
+      if (!confirm('Cancel this donation?')) return;
+      try {
+        const r = await fetch(API + '/api/donations/' + id + '/cancel', { method: 'PATCH' });
+        if (!r.ok) { const t = await r.text(); alert(t || 'Error ' + r.status); return; }
+        loadDonations();
+      } catch (err) { alert(err.message); }
+    }
+
+    document.getElementById('formRegister')?.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      clearMsg('registerMsg'); clearMsg('registerSuccess');
+      const fd = new FormData(this);
+      const body = JSON.stringify({
+        name: fd.get('name'), email: fd.get('email'), password: fd.get('password'),
+        role: fd.get('role')
+      });
+      try {
+        const r = await fetch(API + '/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+        const text = await r.text();
+        if (!r.ok) { showMsg('registerMsg', text || 'Error ' + r.status); return; }
+        showMsg('registerSuccess', 'Registered! You can now log in.', false);
+        this.reset();
+      } catch (err) { showMsg('registerMsg', err.message); }
+    });
+
+    let statusChart = null;
+    async function loadDashboard() {
+      try {
+        const r = await fetch(API + '/api/admin/dashboard');
+        if (!r.ok) return;
+        const stats = await r.json();
+        const el = document.getElementById('dashboardStats');
+        if (el) {
+          el.innerHTML = '<div class="stat-box"><strong>' + stats.totalDonations + '</strong><span>Donations</span></div>' +
+            '<div class="stat-box"><strong>' + stats.totalDonors + '</strong><span>Donors</span></div>' +
+            '<div class="stat-box"><strong>' + stats.available + '</strong><span>Available</span></div>' +
+            '<div class="stat-box"><strong>' + stats.reserved + '</strong><span>Reserved</span></div>' +
+            '<div class="stat-box"><strong>' + stats.pickedUp + '</strong><span>Picked up</span></div>' +
+            '<div class="stat-box"><strong>' + stats.donationsLast7Days + '</strong><span>Last 7 days</span></div>';
+        }
+        const byStatus = stats.byStatus || {};
+        const ctx = document.getElementById('statusChart')?.getContext('2d');
+        if (ctx && typeof Chart !== 'undefined') {
+          if (statusChart) statusChart.destroy();
+          statusChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+              labels: Object.keys(byStatus),
+              datasets: [{ data: Object.values(byStatus), backgroundColor: ['#22c55e','#f59e0b','#3b82f6','#ef4444'] }]
+            },
+            options: { responsive: true, plugins: { title: { display: true, text: 'Donations by status' } } }
+          });
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    loadDonors();
+    loadDonations();
+    loadDashboard();
+  </script>
+</body>
+</html>

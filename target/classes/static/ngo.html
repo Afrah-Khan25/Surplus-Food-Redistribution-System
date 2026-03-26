@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOF – NGO Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --accent: #c45c26;
+      --accent-hover: #a34a1e;
+      --success: #2d6a4f;
+      --danger: #b91c1c;
+      --muted: #6b7280;
+      --border: #e7e5e1;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 40px -15px rgba(0,0,0,0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Plus Jakarta Sans', system-ui, sans-serif; background:var(--bg); color:#1c1917; min-height:100vh; }
+    header { background: linear-gradient(135deg, #c45c26 0%, #d97706 100%); color:#fff; padding:1.25rem; box-shadow: var(--shadow-lg); }
+    header .row { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+    header h1 { font-size: 1.2rem; font-weight:800; letter-spacing:-0.02em; }
+    header a { color:#fff; text-decoration:none; opacity:0.95; font-size:0.9rem; }
+    header a:hover { text-decoration:underline; }
+    main { max-width: 980px; margin: 0 auto; padding: 1rem; display:grid; grid-template-columns: 1fr; gap: 1rem; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:1rem; }
+    .title { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom: 0.75rem; }
+    .title h2 { font-size: 1rem; font-weight:800; }
+    .muted { color:var(--muted); font-size: 0.9rem; }
+    .list { display:grid; gap:0.75rem; }
+    .item { background:#fafaf9; border:1px solid var(--border); border-radius: var(--radius-sm); padding: 0.9rem; display:grid; grid-template-columns: 1fr auto; gap: 0.75rem; align-items:center; }
+    @media (max-width: 650px) { .item { grid-template-columns: 1fr; } }
+    .item .name { font-weight: 800; }
+    .item .meta { margin-top:0.25rem; color:var(--muted); font-size: 0.85rem; }
+    .pill { display:inline-block; padding: 0.25rem 0.6rem; border-radius:999px; font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.02em; border:1px solid var(--border); background:#f5f5f4; color:#57534e; }
+    .pill.ok { background:#dcfce7; color:#166534; border-color:#bbf7d0; }
+    .pill.warn { background:#fef3c7; color:#92400e; border-color:#fde68a; }
+    .pill.bad { background:#fee2e2; color:#991b1b; border-color:#fecaca; }
+    button { border:none; border-radius: var(--radius-sm); padding: 0.55rem 0.8rem; font-weight:800; cursor:pointer; font-family:inherit; }
+    .btn { background: var(--accent); color:#fff; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-ok { background: var(--success); color:#fff; }
+    .btn-danger { background: var(--danger); color:#fff; }
+    .btn-ghost { background:#f5f5f4; color:#57534e; }
+    input { padding: 0.55rem 0.65rem; border:1px solid var(--border); border-radius: var(--radius-sm); font-family:inherit; }
+    .actions { display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:flex-end; }
+    .row2 { display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; }
+    .msg { margin-top: 0.5rem; font-size: 0.85rem; }
+    .msg.err { color: var(--danger); }
+    .msg.ok { color: var(--success); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <h1>NGO Dashboard</h1>
+      <div class="row2">
+        <a href="/index.html">Home</a>
+        <a href="/tracking.html">Tracking</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="title">
+        <h2>Requests (Reserved donations)</h2>
+        <div class="row2">
+          <button class="btn-ghost" onclick="load()">↻ Refresh</button>
+        </div>
+      </div>
+      <p class="muted">This mimics the mobile flow: NGO sees requests → assigns a driver → opens live tracking → confirms delivered.</p>
+      <div id="list" class="list" style="margin-top:0.75rem"></div>
+      <div id="msg" class="msg"></div>
+    </section>
+  </main>
+
+  <script>
+    const API = '';
+    function setMsg(t, ok) {
+      const el = document.getElementById('msg');
+      el.textContent = t || '';
+      el.className = 'msg ' + (ok ? 'ok' : 'err');
+    }
+    function pillForDeliveryStatus(s) {
+      const u = (s || '—').toUpperCase();
+      let cls = 'pill';
+      if (u === 'DELIVERED') cls += ' ok';
+      else if (u === 'IN_TRANSIT' || u === 'ASSIGNED' || u === 'CREATED') cls += ' warn';
+      else if (u === 'CANCELLED') cls += ' bad';
+      return '<span class="' + cls + '">delivery: ' + u + '</span>';
+    }
+
+    async function fetchJson(url, opts) {
+      const r = await fetch(url, opts);
+      const t = await r.text();
+      if (!r.ok) throw new Error(t || ('HTTP ' + r.status));
+      return t ? JSON.parse(t) : null;
+    }
+
+    async function load() {
+      setMsg('', true);
+      const list = document.getElementById('list');
+      list.innerHTML = '<div class="muted">Loading…</div>';
+      try {
+        const donationsPage = await fetchJson(API + '/api/donations?status=RESERVED&size=50');
+        const donations = donationsPage && donationsPage.content ? donationsPage.content : (Array.isArray(donationsPage) ? donationsPage : []);
+        if (donations.length === 0) {
+          list.innerHTML = '<div class="muted">No reserved donations yet. Reserve one from Home, then come back here.</div>';
+          return;
+        }
+
+        const deliveries = await fetchJson(API + '/api/deliveries');
+        const byDonation = new Map((deliveries || []).map(d => [d.donationId, d]));
+
+        list.innerHTML = donations.map(d => {
+          const del = byDonation.get(d.id);
+          const delId = del ? del.id : '';
+          const delStatus = del ? del.status : null;
+          const receiver = d.receiverName || '—';
+          const donorName = d.donor && d.donor.name ? d.donor.name : '—';
+          return `
+            <div class="item">
+              <div>
+                <div class="name">${escapeHtml(d.title || '')}</div>
+                <div class="meta">Receiver: <strong>${escapeHtml(receiver)}</strong> · Donor: ${escapeHtml(donorName)} · Donation #${d.id}</div>
+                <div class="meta" style="margin-top:0.35rem">
+                  ${del ? (pillForDeliveryStatus(delStatus) + ' <span class="pill">id: ' + delId + '</span>') : '<span class="pill bad">delivery: missing</span>'}
+                </div>
+              </div>
+              <div class="actions">
+                <input id="courier-${d.id}" placeholder="Driver name" value="${del && del.courierName ? escapeHtml(del.courierName) : ''}" />
+                <button class="btn-ok" onclick="assignDriver(${d.id}, ${delId || 'null'})">Assign driver</button>
+                <button class="btn" onclick="openTracking(${delId || 'null'})">Open tracking</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        list.innerHTML = '';
+        setMsg('Load failed: ' + e.message, false);
+      }
+    }
+
+    function escapeHtml(text) {
+      const d = document.createElement('div');
+      d.textContent = text || '';
+      return d.innerHTML;
+    }
+
+    async function assignDriver(donationId, deliveryId) {
+      try {
+        if (!deliveryId) throw new Error('No delivery found yet. Re-reserve with receiverLat/receiverLng to auto-create.');
+        const name = (document.getElementById('courier-' + donationId).value || '').trim();
+        if (!name) throw new Error('Enter a driver name.');
+        await fetchJson(API + '/api/deliveries/' + deliveryId + '/assign', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ courierName: name })
+        });
+        setMsg('Driver assigned.', true);
+        load();
+      } catch (e) {
+        setMsg('Assign failed: ' + e.message, false);
+      }
+    }
+
+    function openTracking(deliveryId) {
+      if (!deliveryId) { setMsg('No deliveryId found.', false); return; }
+      window.location.href = '/tracking.html?deliveryId=' + encodeURIComponent(deliveryId);
+    }
+
+    load();
+  </script>
+</body>
+</html>
+
